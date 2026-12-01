@@ -488,7 +488,6 @@ function exportHistoryCSV(){
   const csv = ["Timestamp (PHT),Chamber,Temperature (C),Humidity (%RH)"];
   rows.forEach(r => {
     for(let i=0;i<5;i++){
-      if(i === 4 && r.t[i] == null && r.h[i] == null) continue;
       const date = new Intl.DateTimeFormat("en-CA", {timeZone:"Asia/Manila", year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit", second:"2-digit", hour12:false}).format(r.time);
       csv.push([`"${date}"`, (i === 4 ? "Uncontrolled" : CH[i]), r.t[i] == null ? "" : r.t[i].toFixed(1), r.h[i] == null ? "" : r.h[i].toFixed(1)].join(","));
     }
@@ -718,12 +717,12 @@ async function startFirebaseDashboard() {
       statusEl.textContent = "Firebase read failed · check console and Realtime Database rules";
     });
 
-    // Subscribe to the newest 672 records (up to 7 days at 5-minute intervals).
-    const historyQuery = query(collection(db, "history"), orderBy("timestamp", "desc"), limit(672));
+    // Subscribe to the newest 1000 records (about 10 days at 4 readings per hour).
+    const historyQuery = query(collection(db, "history"), orderBy("timestamp", "desc"), limit(1000));
     onSnapshot(historyQuery, snapshot => {
       loadHistoryFromCloud(snapshot.docs);
       if (!snapshot.empty) {
-        $("historyDesc").textContent = "Cloud history · up to 7 days · Temperature in °C · Humidity in %RH";
+        $("historyDesc").textContent = "Cloud history · up to 10 days · Temperature in °C · Humidity in %RH";
       } else {
         $("historyDesc").textContent = "No cloud history records yet.";
         $("chart").innerHTML = '<div class="chart-empty">No cloud history records yet.</div>';
