@@ -79,10 +79,6 @@ body{min-height:100vh;background:var(--bg);color:var(--text);padding:16px 16px 7
 .mode-buttons button svg{width:14px;height:14px}
 .mode-buttons button.active{background:var(--green);color:#06210F}
 .uptime-box{padding-top:14px;border-top:1px solid var(--card-border)}
-.uptime-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
-.uptime-label{font-size:12px;color:var(--text-dim)}
-.uptime-live{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--green);font-weight:700}
-.uptime-live .dot{width:6px;height:6px;border-radius:50%;background:var(--green)}
 .uptime-value{font-size:20px;font-weight:700;letter-spacing:.3px}
 .uptime-description{font-size:10px;color:var(--text-faint);margin-top:3px}
 
@@ -226,14 +222,7 @@ td.t{color:var(--green)}td.h{color:var(--blue)}
   </div>
 
   <div class="uptime-box">
-    <div class="uptime-head">
-      <span class="uptime-label">ESP32 Uptime</span>
-      <span class="uptime-live"><span class="dot"></span>RUNNING</span>
-    </div>
-    <div class="uptime-value" id="espUptime">0 min</div>
-    <div class="uptime-description">Total controller operating time · updated every minute</div>
-
-    <div class="uptime-description" style="margin-top:10px">Philippine Time (PHT)</div>
+    <div class="uptime-description">Philippine Time (PHT)</div>
     <div class="uptime-value" id="philippineTime" style="font-size:17px;margin-top:2px">--:--:-- --</div>
     <div class="uptime-description" id="philippineDate">--</div>
   </div>
@@ -383,14 +372,6 @@ async function toggleLed(on){
 }
 
 /* ---------- formatting ---------- */
-function formatUptimeMinutes(v){
-  const m = Math.max(0, Math.floor(Number(v) || 0));
-  if(m < 60) return m + " min";
-  const h = Math.floor(m / 60), rm = m % 60;
-  if(h < 24) return h + " hr " + rm + " min";
-  return Math.floor(h / 24) + " d " + (h % 24) + " hr " + rm + " min";
-}
-
 const fmtFull = ms => new Intl.DateTimeFormat("en-PH",{timeZone:"Asia/Manila",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",hour12:true}).format(ms);
 const fmtTick = ms => new Intl.DateTimeFormat("en-PH",{timeZone:"Asia/Manila",month:"short",day:"numeric",hour:"numeric",hour12:true}).format(ms);
 
@@ -438,9 +419,6 @@ async function refreshData(){
     }
 
     updateMode(d.mode);
-
-    if(typeof d.uptimeMinutes !== "undefined")
-      $("espUptime").textContent = formatUptimeMinutes(d.uptimeMinutes);
 
     $("syncNotice").style.display = d.timeSynced ? "none" : "block";
 
@@ -683,9 +661,6 @@ function updateFromFirestore(d) {
   const mode = String(d.mode || "MANUAL").toUpperCase();
   document.getElementById("autoButton").classList.toggle("active", mode === "AUTO");
   document.getElementById("manualButton").classList.toggle("active", mode === "MANUAL");
-  if (d.uptimeMinutes !== undefined) {
-    document.getElementById("espUptime").textContent = formatUptimeMinutes(d.uptimeMinutes);
-  }
   if (online) {
     lastUpdateTime = Date.now() - ageSeconds * 1000;
     statusEl.textContent = "Automated mushroom cultivation dashboard · Firebase live";
